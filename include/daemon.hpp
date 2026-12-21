@@ -1,10 +1,10 @@
 #pragma once
 #include "database.hpp"
+#include "player_info.hpp"
 #include "timer.hpp"
 #include "unix_socket.hpp"
 #include <cstdint>
 #include <string>
-#include <tuple>
 
 class daemon {
 private:
@@ -14,14 +14,15 @@ private:
   timer play_timer;
   timer pause_timer;
   int32_t seconds_in_pause = 0;
-  unix_socket socket;
+  unix_socket &socket;
   database db{};
   void start();
   void pause();
   void resume();
   void stop();
   void change();
-  std::tuple<std::string, std::string, std::string> get_info();
+  player_info get_info();
+  std::string get_value_by_key(const std::string &response, std::string key);
   void write_to_db();
 
 public:

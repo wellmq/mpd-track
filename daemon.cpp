@@ -1,10 +1,10 @@
 #include "include/daemon.hpp"
+#include "include/player_info.hpp"
 #include "include/timer.hpp"
 #include "include/track_info.hpp"
 #include "include/unix_socket.hpp"
 #include <stdexcept>
 #include <string>
-#include <tuple>
 
 void daemon::start() {
   play_timer = timer{};
@@ -24,30 +24,25 @@ void daemon::stop() {
   last_state = "stop";
   write_to_db();
 }
-std::tuple<std::string, std::string, std::string> daemon::get_info() {
+player_info daemon::get_info() {
   std::string response;
   socket << "currentsong\n" >> response;
-  int title_start = response.find("Title: ") + 7;
-  int title_end = response.find("\n", title_start);
-  std::string title = response.substr(title_start, title_end - title_start);
-  int author_start = response.find("Artist: ") + 8;
-  int author_end = response.find("\n", author_start);
-  std::string author = response.substr(author_start, author_end - author_start);
-  response.clear();
+  std::string title = get_value_by_key(response, "Title: ");
+  std::string author = get_value_by_key(response, "Artist: ");
   socket << "status\n" >> response;
-  int state_start = response.find("state: ") + 7;
-  int state_end = response.find("\n", state_start);
-  std::string state = response.substr(state_start, state_end - state_start);
-  return std::tuple(state, title, author);
+  std::string state = get_value_by_key(response, "state: ");
+  return player_info(title, author, state);
+}
+std::string daemon::get_value_by_key(const std::string &response, std::string key) {
+  int value_start = response.find(key) + key.length();
+  int value_end = response.find("\n", value_start);
+  return response.substr(value_start, value_end - value_start);
 }
 void daemon::change() {
-  std::tuple<std::string, std::string, std::string> player_info = get_info();
-  std::string state = std::get<0>(player_info);
-  std::string title = std::get<1>(player_info);
-  std::string author = std::get<2>(player_info);
+  player_info player_info_ = get_info();
   // track change
-  if ((last_state == "play" || last_state == "pause" || last_state == "stop") && state == "play" &&
-      (title != last_title || author != last_author)) {
+  if ((last_state == "play" || last_state == "pause" || last_state == "stop") && player_info_.state == "play" &&
+      (player_info_.title != last_title || player_info_.author != last_author)) {
     if (last_state == "pause") {
       resume();
     }
@@ -55,19 +50,19 @@ void daemon::change() {
       write_to_db();
     }
     start();
-    last_state = state;
-    last_title = title;
-    last_author = author;
+    last_state = player_info_.state;
+    last_title = player_info_.title;
+    last_author = player_info_.author;
   }
   // pause
-  if (last_state == "play" && std::get<0>(player_info) == "pause") {
+  if (last_state == "play" && player_info_.state == "pause") {
     pause();
   }
   // resume
-  if (last_state == "pause" && std::get<0>(player_info) == "play") {
+  if (last_state == "pause" && player_info_.state == "play") {
     resume();
   }
-  if ((last_state == "play" || last_state == "pause") && std::get<0>(player_info) == "stop") {
+  if ((last_state == "play" || last_state == "pause") && player_info_.state == "stop") {
     if (last_state == "pause")
       seconds_in_pause += pause_timer.elapsed();
     stop();
