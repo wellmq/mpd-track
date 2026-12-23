@@ -15,7 +15,7 @@ constexpr int64_t SECONDS_IN_DAY = 86400;
 constexpr int SECONDS_IN_HOUR = 3600;
 constexpr int SECONDS_IN_MINUTE = 60;
 
-void stat_viewer::print_tracks(const std::string &author, int &top, const int &term) {
+void stat_viewer::print_tracks(const std::string &author, int top, int term) {
   // forming map
   std::vector<track_info> tracks = get_tracks_vector(author, term);
   std::unordered_map<std::string, int32_t> tracks_map{};
@@ -40,10 +40,10 @@ void stat_viewer::print_tracks(const std::string &author, int &top, const int &t
     std::cout << std::left << std::setw(3) << std::to_string(i + 1) + "." << std::left << std::setw(max_title_len)
               << tracks_vector[i].first << std::right << std::setw(15)
               << convert_seconds_to_time_string(tracks_vector[i].second) << std::endl;
-    std::cout << "total - " << convert_seconds_to_time_string(seconds_sum) << std::endl;
   }
+  std::cout << "total - " << convert_seconds_to_time_string(seconds_sum) << std::endl;
 }
-void stat_viewer::print_authors(const std::string &author, int &top, const int &term) {
+void stat_viewer::print_authors(const std::string &author, int top, int term) {
   // forming map
   std::vector<track_info> tracks = get_tracks_vector(author, term);
   std::unordered_map<std::string, int32_t> tracks_map{};
@@ -68,10 +68,10 @@ void stat_viewer::print_authors(const std::string &author, int &top, const int &
     std::cout << std::left << std::setw(3) << std::to_string(i + 1) + "." << std::left << std::setw(max_author_len)
               << tracks_vector[i].first << std::right << std::setw(15)
               << convert_seconds_to_time_string(tracks_vector[i].second) << std::endl;
-    std::cout << "total - " << convert_seconds_to_time_string(seconds_sum) << std::endl;
   }
+  std::cout << "total - " << convert_seconds_to_time_string(seconds_sum) << std::endl;
 }
-int64_t stat_viewer::convert_term_to_unix_seconds(const int &term) {
+int64_t stat_viewer::convert_term_to_unix_seconds(int term) {
   return timer::get_unix_time() - (SECONDS_IN_DAY * term);
 }
 std::vector<std::pair<std::string, int32_t>>
@@ -90,7 +90,7 @@ std::string stat_viewer::convert_seconds_to_time_string(int32_t seconds) {
   oss << hours << "h " << minutes << "m " << seconds << "s";
   return oss.str();
 }
-std::vector<track_info> stat_viewer::get_tracks_vector(const std::string &author, const int &term) {
+std::vector<track_info> stat_viewer::get_tracks_vector(const std::string &author, int term) {
   int64_t date = convert_term_to_unix_seconds(term);
   std::vector<track_info> tracks = db.read(author, date);
   return tracks;

@@ -20,7 +20,7 @@ bool database::write(track_info &track) {
   return db.rows_modified();
 }
 
-std::vector<track_info> database::read(const std::string &author, const int64_t &date) {
+std::vector<track_info> database::read(const std::string &author, int64_t date) {
   sqlite::database db(path);
   std::vector<track_info> tracks{};
   db << R"(SELECT title, author, seconds, date FROM tracks WHERE (author == ? OR ? = '*') AND date >= ?)" << author
