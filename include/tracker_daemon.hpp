@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <string>
 
-class daemon {
+class tracker_daemon {
 private:
   std::string last_state = "stop";
   std::string last_title = "";
@@ -27,5 +27,5 @@ private:
 
 public:
   void run();
-  daemon(unix_socket &socket) : socket(socket) {};
+  tracker_daemon(unix_socket &socket) : socket(socket) {};
 };
