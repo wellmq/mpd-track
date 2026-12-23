@@ -9,5 +9,5 @@ private:
 public:
   database();
   bool write(track_info &track);
-  std::vector<track_info> read(std::string author, int64_t date);
+  std::vector<track_info> read(const std::string &author, const int64_t &date);
 };
