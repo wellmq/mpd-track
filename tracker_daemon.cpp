@@ -1,4 +1,4 @@
-#include "include/daemon.hpp"
+#include "include/tracker_daemon.hpp"
 #include "include/player_info.hpp"
 #include "include/timer.hpp"
 #include "include/track_info.hpp"
@@ -34,6 +34,8 @@ player_info tracker_daemon::get_info() {
   return player_info(title, author, state);
 }
 std::string tracker_daemon::get_value_by_key(const std::string &response, std::string key) {
+  if (response.size() <= 3)
+    return "";
   int value_start = response.find(key) + key.length();
   int value_end = response.find("\n", value_start);
   return response.substr(value_start, value_end - value_start);
@@ -70,6 +72,8 @@ void tracker_daemon::change() {
   }
 }
 void tracker_daemon::write_to_db() {
+  if (last_title.empty() || last_author.empty())
+    return;
   track_info track(last_title, last_author, play_timer.elapsed() - seconds_in_pause, timer::get_unix_time());
   db.write(track);
 }

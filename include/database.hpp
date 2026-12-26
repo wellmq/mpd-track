@@ -2,10 +2,11 @@
 #include "track_info.hpp"
 #include <vector>
 
-class database {
-private:
-  std::string path = "mpd-track_tracks.db";
+const std::string HOME = std::getenv("HOME");
+const std::string FILE_NAME = "mpd-track_tracks.db";
+const std::string PATH = HOME + "/.local/share/";
 
+class database {
 public:
   database();
   bool write(track_info &track);
